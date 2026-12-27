@@ -1,0 +1,8 @@
+{
+  "action": "download",
+  "url": "http://127.0.0.1:18080/sample.bin",
+  "referer": "http://example.test/page",
+  "dir": ".\\test\\nm-downloads",
+  "filename": "from-extension.bin",
+  "connections": 8
+}

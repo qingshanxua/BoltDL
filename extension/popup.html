@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>BoltDL</title>
+  <style>
+    :root { color-scheme: light dark; }
+    * { box-sizing: border-box; }
+    body {
+      width: 380px; margin: 0; padding: 10px;
+      font: 13px/1.5 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    header .title { font-weight: 600; flex: 1; }
+    header .count { color: #666; font-size: 12px; }
+
+    .btn {
+      border: 1px solid #c8c8c8; background: #fff; color: #222;
+      border-radius: 6px; padding: 4px 9px; cursor: pointer; font-size: 12px;
+    }
+    .btn:hover { background: #f2f2f2; }
+    .btn.primary { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+    .btn.primary:hover { background: #276b2a; }
+    .btn:disabled { opacity: .45; cursor: default; }
+
+    .list { max-height: 320px; overflow: auto; border: 1px solid #e2e2e2; border-radius: 8px; }
+    .item { display: flex; gap: 8px; align-items: center; padding: 7px 9px; border-bottom: 1px solid #f0f0f0; }
+    .item:last-child { border-bottom: 0; }
+    .item .meta { flex: 1; min-width: 0; }
+    .item .name {
+      font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-family: Consolas, "Cascadia Mono", monospace;
+    }
+    .item .sub { font-size: 11px; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tag {
+      font-size: 10px; padding: 1px 5px; border-radius: 4px;
+      background: #eef3ee; color: #2e7d32; flex: 0 0 auto;
+    }
+    .tag.stream { background: #fff4e5; color: #b26a00; }
+
+    .empty { padding: 22px 12px; text-align: center; color: #888; font-size: 12px; }
+    .row { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+    .row .spacer { flex: 1; }
+    label.switch { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #444; cursor: pointer; }
+    .hint { margin-top: 8px; font-size: 11px; color: #8a8a8a; }
+    .err { color: #c62828; font-size: 11px; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="title">BoltDL</span>
+    <span class="count" id="count"></span>
+    <button class="btn" id="rescan" title="让页面重新扫描一次">重扫</button>
+  </header>
+
+  <div class="list" id="list">
+    <div class="empty">正在扫描…</div>
+  </div>
+
+  <div class="row">
+    <button class="btn primary" id="dlCurrent">下载本页</button>
+    <button class="btn" id="dlAll">全部下载</button>
+    <span class="spacer"></span>
+    <button class="btn" id="clear">清空</button>
+  </div>
+
+  <div class="row">
+    <label class="switch">
+      <input type="checkbox" id="autoTake">
+      <span>自动接管浏览器下载</span>
+    </label>
+  </div>
+
+  <div class="row">
+    <label class="switch">
+      <input type="checkbox" id="autoStream">
+      <span>自动下载嗅探到的视频流（.m3u8）</span>
+    </label>
+  </div>
+
+  <div class="row">
+    <label class="switch">
+      <input type="checkbox" id="showWindow">
+      <span>下载时弹出进度窗口</span>
+    </label>
+  </div>
+
+  <div class="hint" id="hint">
+    嗅探来自页面 DOM 与网络响应头。数值为 Content-Length，未知则显示「—」。
+  </div>
+  <div class="err" id="err"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

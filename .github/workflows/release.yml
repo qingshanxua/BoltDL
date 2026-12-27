@@ -1,0 +1,77 @@
+name: Release BoltDL
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build & Package Windows + Browser Extension
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Determine version tag
+        id: tag
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -like "refs/tags/*") {
+            $t = $env:GITHUB_REF.Substring("refs/tags/".Length)
+          } elseif ("${{ inputs.tag }}" -ne "") {
+            $t = "${{ inputs.tag }}"
+          } else {
+            $t = "v1.0.0"
+          }
+          "name=$t" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Build x64, arm64 & Extension MV3 Packages
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = "${{ steps.tag.outputs.name }}"
+          New-Item -ItemType Directory -Force -Path release-assets | Out-Null
+
+          foreach ($rid in @("win-x64", "win-arm64")) {
+            $pub = "publish/$rid"
+            dotnet publish BoltDL.csproj -c Release -r $rid --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:DebugSymbols=false -o $pub
+            Copy-Item "$pub/BoltDL.exe" "$pub/boltdl-host.exe" -Force
+            Copy-Item install.ps1 "$pub/" -Force
+            Copy-Item LICENSE "$pub/" -Force
+            Copy-Item extension "$pub/extension" -Recurse -Force
+            Compress-Archive -Path "$pub/*" -DestinationPath "release-assets/BoltDL-$tag-$rid-portable.zip" -Force
+          }
+
+          Compress-Archive -Path "extension/*" -DestinationPath "release-assets/BoltDL-$tag-browser-extension-mv3.zip" -Force
+
+          Push-Location release-assets
+          Get-ChildItem -File | Sort-Object Name | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$h  $($_.Name)"
+          } | Set-Content -Path SHA256SUMS.txt -Encoding utf8
+          Get-Content SHA256SUMS.txt
+          Pop-Location
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.name }}
+          name: BoltDL ${{ steps.tag.outputs.name }}
+          generate_release_notes: true
+          files: release-assets/*

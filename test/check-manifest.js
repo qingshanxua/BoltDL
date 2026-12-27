@@ -1,0 +1,11 @@
+const fs = require('fs');
+const path = require('path');
+const p = path.resolve(__dirname, '..', 'extension', 'manifest.json');
+const raw = fs.readFileSync(p, 'utf8');
+const m = JSON.parse(raw);
+console.log('OK  JSON valid, version =', m.version);
+console.log('name       =', m.name);
+console.log('permissions=', m.permissions.join(','));
+console.log('host_perm  =', (m.host_permissions||[]).join(','));
+console.log('content_scripts =', m.content_scripts.map(c => c.js.join('+') + (c.world?('@'+c.world):'')).join(' , '));
+console.log('action.popup =', m.action.default_popup);

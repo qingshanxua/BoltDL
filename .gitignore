@@ -1,0 +1,15 @@
+bin/
+obj/
+publish/
+.nuget-packages/
+.vs/
+test/_demo/
+test/nm-downloads*/
+*.user
+*.suo
+*.pdb
+*.log
+*.exe
+*.dll
+*.zip
+*.boltdlstate

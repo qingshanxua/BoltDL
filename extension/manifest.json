@@ -1,0 +1,64 @@
+{
+  "manifest_version": 3,
+  "name": "BoltDL Browser Integration",
+  "version": "1.0.0",
+  "description": "嗅探网页媒体与可下载资源，一键交由 BoltDL 高速多线程下载。",
+  "minimum_chrome_version": "111",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArDMY3r9DGwbv/V84OGMTwYrfL+VHOnmLm50r7cl2r4RmgA7r0jXnJv+9u+k1TkjawOW/nj8ErOtShSn1ygMBatQOPGQsdQz6w02B00wvtrScXWrpA1KA6I7DfSj/9WKgPI6JKEfjBnur1b5+3JyOBn3xaHnBERFGAEIsmVeXl3e4AbNtLB0AlBWjm0aSZaAHOK+UcsM9AmDcodwHqvTXMtkkq2X8F0ZyL25BoRmEpZer994R9rSpYNrAg1lnT7Pt4Ec+2vskLU6As07275xuVY+WxbwNgQeYtmL0d14skp1A2X/FoAqw2ZMdjodhu0K5KfUlQG95HudjsrI2UL8MDwIDAQAB",
+  "permissions": [
+    "nativeMessaging",
+    "activeTab",
+    "contextMenus",
+    "webRequest",
+    "downloads",
+    "cookies",
+    "storage",
+    "scripting",
+    "tabs"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "inject-main.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "action": {
+    "default_title": "BoltDL",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
