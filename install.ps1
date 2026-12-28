@@ -1,4 +1,4 @@
-# BoltDL 安装脚本 (Windows)
+﻿# BoltDL 安装脚本 (Windows)
 #
 # 用法：
 #   .\install.ps1                 # 安装 / 升级到 %LOCALAPPDATA%\Programs\BoltDL
